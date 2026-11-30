@@ -284,26 +284,32 @@ function renderAll() {
   document.querySelectorAll<HTMLElement>("[data-mermaid]").forEach(renderWhenVisible);
 }
 
-async function reRenderAll() {
-  const containers = document.querySelectorAll<HTMLElement>("[data-mermaid][data-mermaid-rendered]");
-  for (const container of containers) {
-    const sourceEl = container.querySelector<HTMLElement>("[data-mermaid-source]");
-    const target = container.querySelector<HTMLElement>("[data-mermaid-render]");
-    if (!sourceEl || !target) continue;
-    const code = decode(sourceEl.getAttribute("data-mermaid-source") || "");
-    if (!code) continue;
-    try {
-      const mermaid = await initMermaid();
-      const svgId = `${container.id}-svg`;
-      document.getElementById(svgId)?.remove();
-      const { svg } = await mermaid.render(svgId, code);
-      target.innerHTML = svg;
-      const svgEl = target.querySelector<SVGSVGElement>("svg");
-      if (svgEl) prepareSvg(svgEl);
-    } catch (error) {
-      console.error("Mermaid re-render error:", error);
+// A re render goes through the same queue as the first ones: containers carry the rendered
+// attribute before their first pass completes, so a theme mutation during that pass (the accent
+// script writes the html style at load) would otherwise run two mermaid.render calls on the same
+// id, fail one of them and leave the block flagged as broken. Same fix as lisible 6d3698e.
+function reRenderAll() {
+  renderQueue = renderQueue.then(async () => {
+    const containers = document.querySelectorAll<HTMLElement>("[data-mermaid][data-mermaid-rendered]");
+    for (const container of containers) {
+      const sourceEl = container.querySelector<HTMLElement>("[data-mermaid-source]");
+      const target = container.querySelector<HTMLElement>("[data-mermaid-render]");
+      if (!sourceEl || !target) continue;
+      const code = decode(sourceEl.getAttribute("data-mermaid-source") || "");
+      if (!code) continue;
+      try {
+        const mermaid = await initMermaid();
+        const svgId = `${container.id}-svg`;
+        document.getElementById(svgId)?.remove();
+        const { svg } = await mermaid.render(svgId, code);
+        target.innerHTML = svg;
+        const svgEl = target.querySelector<SVGSVGElement>("svg");
+        if (svgEl) prepareSvg(svgEl);
+      } catch (error) {
+        console.error("Mermaid re-render error:", error);
+      }
     }
-  }
+  });
 }
 
 let themeTimer = 0;
