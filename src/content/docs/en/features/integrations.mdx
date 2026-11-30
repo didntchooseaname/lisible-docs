@@ -6,6 +6,8 @@ order: 2
 draft: false
 ---
 
+import Illustration from "@/components/Illustration.astro";
+
 Lisible separates **outbound sharing** from **inbound reactions**. Social buttons use simple intent URLs; comments and webmentions are optional.
 
 ## Shipped local preview
@@ -46,14 +48,7 @@ The Bluesky provider uses the root post’s `at://` URI. A value may be global o
 
 webmention.io aggregates likes, reposts and mentions pointing to the canonical URL. The configured domain must match the actual registered public domain.[^wm-domain]
 
-```mermaid
-flowchart LR
-  S[Social site] -->|link to post| W[webmention.io]
-  W -->|JF2 API| B[Lisible build]
-  B --> L[Likes]
-  B --> R[Reposts]
-  B --> M[Mentions]
-```
+<Illustration id="webmentions" />
 
 :::caution[Explicit failure]
 An enabled but partially configured integration should stop the build. Disable the flag or provide complete configuration; do not publish a broken component.

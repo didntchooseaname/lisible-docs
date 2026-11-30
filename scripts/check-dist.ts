@@ -61,8 +61,13 @@ for (const file of htmlFiles) {
   const isRedirect = metas.some((meta) => meta["http-equiv"]?.toLowerCase() === "refresh");
   const isNoindex = metas.some((meta) => meta.name === "robots" && /\bnoindex\b/i.test(meta.content ?? ""));
 
-  if (!isRedirect && !stylesheets.some((href) => /\/_astro\/app\.[^/]+\.css(?:\?|$)/.test(href))) {
-    errors.push(`${page}: missing the global app stylesheet.`);
+  // The previewer skips the docs stylesheet on purpose and ships its own (tokens + previewer rules).
+  const isPreviewer = /^(?:en\/)?preview\/index\.html$/.test(page);
+  const requiredStylesheet = isPreviewer
+    ? { pattern: /\/_astro\/PreviewerPage\.[^/]+\.css(?:\?|$)/, label: "the previewer stylesheet" }
+    : { pattern: /\/_astro\/app\.[^/]+\.css(?:\?|$)/, label: "the global app stylesheet" };
+  if (!isRedirect && !stylesheets.some((href) => requiredStylesheet.pattern.test(href))) {
+    errors.push(`${page}: missing ${requiredStylesheet.label}.`);
   }
   for (const href of stylesheets) {
     if (/^(?:https?:)?\/\//.test(href)) continue;
@@ -197,4 +202,4 @@ if (errors.length > 0) {
 }
 
 console.log(`Dist SEO OK: ${indexablePages.size} indexable pages have complete metadata, reciprocal hreflang, valid social images, JSON-LD and sitemap coverage.`);
-console.log(`Dist stylesheets OK: ${htmlFiles.length} HTML pages reference existing app CSS.`);
+console.log(`Dist stylesheets OK: ${htmlFiles.length} HTML pages reference their required stylesheet and every linked CSS file exists.`);

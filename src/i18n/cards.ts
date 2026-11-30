@@ -20,6 +20,11 @@ export interface CardStrings {
   anchor: {
     label: string;
   };
+  example: {
+    group: string;
+    code: string;
+    render: string;
+  };
   diagram: {
     label: string;
     zoomIn: string;
@@ -55,6 +60,11 @@ const fr: CardStrings = {
   anchor: {
     label: "Copier le lien vers cette section",
   },
+  example: {
+    group: "Exemple de code et de rendu",
+    code: "Code",
+    render: "Rendu",
+  },
   diagram: {
     label: "Diagramme",
     zoomIn: "Zoom avant",
@@ -89,6 +99,11 @@ const en: CardStrings = {
   },
   anchor: {
     label: "Copy link to this section",
+  },
+  example: {
+    group: "Code and rendering example",
+    code: "Code",
+    render: "Result",
   },
   diagram: {
     label: "Diagram",

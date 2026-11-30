@@ -47,7 +47,35 @@ The sidebar is generated from frontmatter. Keep matching relative paths, categor
 
 Use `@/*` for regular imports from `src/*` and `#src/*` in modules loaded directly by Astro configuration. Do not navigate the source tree with parent-relative `../` imports.
 
-Supported authoring tools include Markdown, MDX components, tabs, steps, spoilers, callouts, tables, task lists, footnotes, KaTeX, Mermaid, draw.io, image captions, code frames, line numbers, and internal links. Prefer an internal documentation link when the concept is explained locally; use an authoritative external reference for framework behavior.
+Supported authoring tools include Markdown, MDX components, tabs, steps, spoilers, callouts, tables, task lists, footnotes, KaTeX, Mermaid, draw.io, image captions, code frames, line numbers, internal links, side-by-side examples and illustrations. Prefer an internal documentation link when the concept is explained locally; use an authoritative external reference for framework behavior.
+
+### Code beside its rendering
+
+Wrap a fenced block in `:::example` to show the code on the left and its real rendering on the right. Below 46rem of available width the two halves stack.
+
+`````md
+:::example
+```markdown
+| Variant | Use |
+| :--- | :---: |
+| Organique | Editorial |
+```
+:::
+`````
+
+The rendering is generated at build time from that exact source, through the same plugins as the page, so the two halves cannot drift apart: never paste a copy of the snippet below it. Imports inside an MDX snippet are displayed but not executed, so import the components the snippet uses at the top of the page. When a demo genuinely needs a different rendering, such as documentation-only data, place that content after the code block inside the directive; if it contains a `:::` callout, open the example with four colons (`::::example`). A snippet that renders nothing visible, such as a block of imports, stays a plain code block.
+
+### Illustrations
+
+Explanatory diagrams use `src/components/Illustration.astro`, not images or Mermaid. They are drawn in HTML and CSS from the data in `src/lib/illustrations.ts`, so their text stays readable on a phone, they follow the theme and the reader's accent, they load no JavaScript, and `llms-full.txt` exports them as text.
+
+```mdx
+import Illustration from "@/components/Illustration.astro";
+
+<Illustration id="overview" />
+```
+
+To add one, add an entry to `figures` with both locales: a `flow` (ordered steps, parallel nodes as an array, link labels, `back` for a return path) or the `page` mock. Mermaid stays for pages that teach Mermaid itself. Files under `public/images/` are for demos of the Markdown image and draw.io syntax; keep them language-neutral and readable on both light and dark backgrounds.
 
 ## Navigation and i18n
 

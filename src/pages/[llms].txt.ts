@@ -1,6 +1,17 @@
 import type { APIRoute } from "astro";
 import { getDocs, docUrl } from "@/lib/docs";
 import { SITE } from "@/site.config";
+import { illustrationText, isIllustrationId } from "@/lib/illustrations";
+import type { Locale } from "@/i18n/ui";
+
+// Illustrations are drawn by a component; the text corpus gets a readable version instead.
+function textBody(body: string, locale: Locale): string {
+  return body
+    .replace(/^import Illustration from .*\n+/m, "")
+    .replace(/<Illustration id="([\w-]+)"[^>]*\/>/g, (tag, id: string) =>
+      isIllustrationId(id) ? illustrationText(id, locale) : tag,
+    );
+}
 
 export async function getStaticPaths() {
   return [{ params: { llms: "llms" } }, { params: { llms: "llms-full" } }];
@@ -35,7 +46,7 @@ export const GET: APIRoute = async ({ params }) => {
           `URL: ${new URL(docUrl(doc), SITE.url)}`,
           `Language: ${doc.id.startsWith("en/") ? "en" : "fr"}`,
           "",
-          doc.body ?? doc.data.description,
+          doc.body ? textBody(doc.body, doc.id.startsWith("en/") ? "en" : "fr") : doc.data.description,
         ]),
       ]
     : [];

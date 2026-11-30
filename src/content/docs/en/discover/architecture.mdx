@@ -6,9 +6,11 @@ order: 1
 draft: false
 ---
 
+import Illustration from "@/components/Illustration.astro";
+
 The architecture strictly separates **shared behavior** from **visual expression**. This rule prevents SEO, i18n or editorial fixes from being repeated six times.
 
-![Islands architecture: static HTML and independent interactive components](/images/demo-ilots.svg)
+<Illustration id="islands" />
 
 ## Directory tree
 
@@ -74,19 +76,7 @@ A feature visible in every variant should not be implemented independently witho
 
 ## Post flow
 
-```mermaid
-sequenceDiagram
-  participant M as Markdown
-  participant C as Content collection
-  participant L as Variant layout
-  participant B as Astro build
-  participant P as Pagefind
-  M->>C: frontmatter + body
-  C->>L: typed entry
-  L->>B: HTML + metadata
-  B->>P: static pages
-  P-->>B: search index
-```
+<Illustration id="article-flow" />
 
 ## The role of `_core`
 

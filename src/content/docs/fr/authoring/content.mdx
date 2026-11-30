@@ -6,6 +6,8 @@ order: 0
 draft: false
 ---
 
+import Illustration from "@/components/Illustration.astro";
+
 Les articles vivent dans une seule collection partagée. Le préfixe du dossier détermine la locale et le nom de fichier détermine le slug public.
 
 ```text
@@ -34,15 +36,7 @@ draft: true
 
 ## Cycle de publication
 
-```mermaid
-stateDiagram-v2
-  [*] --> Brouillon
-  Brouillon --> Relecture: contenu terminé
-  Relecture --> Brouillon: corrections
-  Relecture --> Publié: draft = false
-  Publié --> MisAJour: updatedDate
-  MisAJour --> Publié
-```
+<Illustration id="lifecycle" />
 
 Les brouillons sont visibles en développement et exclus de la production, du RSS, du sitemap, des tags et de Pagefind.
 

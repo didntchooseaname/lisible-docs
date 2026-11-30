@@ -69,8 +69,11 @@ The French and English files must share the same relative path and frontmatter k
 
 ## Architecture
 
-- `src/components/LandingPage.astro` owns the bilingual landing and its link to the dedicated previewer.
-- `src/components/PreviewerPage.astro` and `src/components/PreviewerApp.tsx` own the full-screen previewer shell, controls, URL state and seamless iframe swapping.
+- `src/components/LandingPage.astro` owns the bilingual landing, its style specimen and its link to the dedicated previewer; the variant captures it shows live in `src/assets/landing/`.
+- `src/lib/remark-example.ts` turns `:::example` blocks into code shown beside its real rendering, generated from the same source (see CONTRIBUTING).
+- `src/components/Illustration.astro` and `src/lib/illustrations.ts` own the documentation diagrams, drawn in HTML and CSS and exported as text to `llms-full.txt`.
+- `src/components/PreviewerPage.astro` renders the full-screen previewer and its controls on the server; `src/scripts/previewer.ts` (a few kilobytes, no framework) owns the URL state, the settings sync and the seamless iframe swapping. Its copy lives in `src/components/previewer/copy.ts` and its styles in `src/components/previewer/previewer.css`; it loads `src/styles/tokens.css` instead of the whole docs stylesheet.
+- `src/lib/variants.ts` owns the order, names and descriptions of the six variants shown by the landing and the previewer.
 - `scripts/build-previews.ts` builds the six noindex snapshots from `vendor/lisible/`, with a content-addressed cache.
 - `vendor/lisible/` is an automated mirror of `versions/` and `shared/` from the exact synchronized Lisible commit; do not edit it manually.
 - `src/components/SeoMeta.astro` owns canonical, hreflang, OpenGraph and Twitter metadata.

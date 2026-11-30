@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
-  <title id="title">Publier devient plus simple.</title>
-  <desc id="description">Du premier fichier au site prêt à partager.</desc>
+  <title id="title">Le même blog, en six styles.</title>
+  <desc id="description">Un cœur bilingue, rapide et accessible.</desc>
   <defs>
     <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(897 188) rotate(138) scale(508 402)" gradientUnits="userSpaceOnUse">
       <stop stop-color="#22C55E" stop-opacity=".22"/>
@@ -26,10 +26,10 @@
     <text x="58" y="27" class="label" font-size="19" fill="#F5F7F5" letter-spacing=".3">LISIBLE</text>
     <text x="144" y="27" class="copy" font-size="16" fill="#7F8B82">/ DOCS</text>
   </g>
-  <text x="82" y="186" class="label" font-size="14" fill="#22C55E" letter-spacing="2.2">DOCUMENTATION OFFICIELLE</text>
-  <text x="82" y="270" class="display" font-size="70">Publier devient</text>
-<text x="82" y="348" class="display" font-size="70">plus simple.</text>
-  <text x="82" y="466" class="copy" font-size="23" fill="#A8B2AB">Du premier fichier au site prêt à partager.</text>
+  <text x="82" y="186" class="label" font-size="14" fill="#22C55E" letter-spacing="2.2">FRAMEWORK DE BLOG ASTRO</text>
+  <text x="82" y="270" class="display" font-size="70">Le même blog,</text>
+<text x="82" y="348" class="display" font-size="70">en six styles.</text>
+  <text x="82" y="466" class="copy" font-size="23" fill="#A8B2AB">Un cœur bilingue, rapide et accessible.</text>
   <g transform="translate(82 520)">
     <circle cx="6" cy="6" r="6" fill="#22C55E"/>
     <text x="24" y="12" class="label" font-size="15" fill="#D7DDD8" letter-spacing=".3">lisible.xsec.fr</text>

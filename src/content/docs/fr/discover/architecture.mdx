@@ -6,9 +6,11 @@ order: 1
 draft: false
 ---
 
+import Illustration from "@/components/Illustration.astro";
+
 L’architecture sépare strictement **le comportement partagé** de **l’expression visuelle**. Cette règle évite qu’une correction SEO, i18n ou éditoriale doive être répétée six fois.
 
-![Architecture en îlots : HTML statique et composants interactifs indépendants](/images/demo-ilots.svg)
+<Illustration id="islands" />
 
 ## Arborescence
 
@@ -74,19 +76,7 @@ Une fonctionnalité visible dans toutes les variantes ne doit pas être impléme
 
 ## Flux d’un article
 
-```mermaid
-sequenceDiagram
-  participant M as Markdown
-  participant C as Content collection
-  participant L as Layout de variante
-  participant B as Build Astro
-  participant P as Pagefind
-  M->>C: frontmatter + contenu
-  C->>L: entrée typée
-  L->>B: HTML + métadonnées
-  B->>P: pages statiques
-  P-->>B: index de recherche
-```
+<Illustration id="article-flow" />
 
 ## Le rôle de `_core`
 

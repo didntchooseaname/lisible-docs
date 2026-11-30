@@ -6,21 +6,15 @@ order: 0
 draft: false
 ---
 
+import Illustration from "@/components/Illustration.astro";
+
 Lisible combines static multi-page HTML with lightweight client navigation. Links remain standard and work without JavaScript; `ClientRouter` adds transitions and preserves selected state.[^astro-router]
 
 ## Pagefind
 
 Pagefind analyzes `dist/` after Astro generation. The index is segmented by language through each page’s `<html lang>` attribute.
 
-```mermaid
-flowchart LR
-  B[astro build] --> H[Static HTML]
-  H --> P[Pagefind]
-  P --> I[French index]
-  P --> E[English index]
-  I --> K[Ctrl/Cmd + K]
-  E --> K
-```
+<Illustration id="search" />
 
 During development the index does not exist yet. The local Vite plugin provides a fallback module so `bun run dev` does not fail and the palette keeps its actions.
 

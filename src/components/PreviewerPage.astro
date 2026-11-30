@@ -1,8 +1,12 @@
 ---
-import appCssUrl from "@/styles/app.css?url";
-import { ClientRouter } from "astro:transitions";
+// The previewer skips app.css (Tailwind and the whole docs stylesheet): it only needs the
+// reset, the colour tokens, the interface font and its own rules.
+import "tailwindcss/preflight.css";
+import "@fontsource-variable/inter";
+import "@/styles/tokens.css";
+import "@/components/previewer/previewer.css";
 import SeoMeta from "@/components/SeoMeta.astro";
-import PreviewerApp from "@/components/PreviewerApp";
+import { ACCENTS, PAGE_ORDER, VARIANTS, VIEWPORTS, previewerCopy } from "@/components/previewer/copy";
 import { SITE } from "@/site.config";
 import type { Locale } from "@/i18n/ui";
 
@@ -10,6 +14,7 @@ interface Props { locale: Locale }
 
 const { locale } = Astro.props;
 const isFrench = locale === "fr";
+const t = previewerCopy(locale);
 const canonical = isFrench ? "/preview/" : "/en/preview/";
 const title = isFrench
   ? "Previewer Lisible - Testez chaque variante en direct"
@@ -22,6 +27,28 @@ const imageAlt = isFrench
   ? "Le previewer Lisible avec un blog en direct et sa sidebar de réglages."
   : "The Lisible previewer showing a live blog and its settings sidebar.";
 const alternates = { fr: "/preview/", en: "/en/preview/" };
+const docsUrl = isFrench ? "/docs/" : "/en/docs/";
+const defaultVariant = VARIANTS[0]!.id;
+
+// Strings and data the controller needs at runtime; everything else is rendered here.
+const runtime = {
+  loading: t.loading,
+  error: t.error,
+  manifestError: t.manifestError,
+  share: t.share,
+  copied: t.copied,
+  copyFailed: t.copyFailed,
+  descriptions: t.descriptions,
+  names: Object.fromEntries(VARIANTS.map(({ id, name }) => [id, name])),
+  title: t.title,
+};
+
+const viewportIcons: Record<string, string> = {
+  responsive: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  desktop: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  tablet: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18h.01"/>',
+  mobile: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/>',
+};
 ---
 
 <html lang={locale}>
@@ -59,12 +86,6 @@ const alternates = { fr: "/preview/", en: "/en/preview/" };
         root.style.colorScheme = dark ? "dark" : "light";
         root.style.backgroundColor = dark ? "#000000" : "#ffffff";
 
-        try {
-          if (theme === "system") localStorage.removeItem("theme");
-          else localStorage.setItem("theme", theme);
-          localStorage.setItem("accent", accent);
-        } catch {}
-
         const value = parseInt(accent.slice(1), 16);
         let rgb = [(value >> 16) & 255, (value >> 8) & 255, value & 255];
         const luminance = (channels) => {
@@ -91,7 +112,6 @@ const alternates = { fr: "/preview/", en: "/en/preview/" };
       html, body { min-height: 100%; margin: 0; background: #fff; color-scheme: light; }
       html.dark, html.dark body { background: #000; color-scheme: dark; }
     </style>
-    <link rel="stylesheet" href={appCssUrl} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <SeoMeta
@@ -129,274 +149,193 @@ const alternates = { fr: "/preview/", en: "/en/preview/" };
         },
       ],
     })} />
-    <ClientRouter />
   </head>
-  <body class="previewer-page">
-    <a class="docs-skip-link" href="#previewer-root">{isFrench ? "Aller au previewer" : "Skip to previewer"}</a>
-    <div id="previewer-root" data-pagefind-body>
-      <PreviewerApp client:load locale={locale} />
+  <body class="pv-page">
+    <a class="docs-skip-link" href="#pv-variants">{isFrench ? "Aller au choix de la variante" : "Skip to the variant picker"}</a>
+
+    <div class="pv-app" data-previewer data-pagefind-body data-locale={locale} data-runtime={JSON.stringify(runtime)}>
+      <header class="pv-header">
+        <a class="pv-back" href={docsUrl}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+          <span>{t.back}</span>
+        </a>
+        <h1 class="pv-brand"><span class="brand-blob" aria-hidden="true"></span>{t.title}</h1>
+
+        <div class="pv-header__actions">
+          <a class="pv-source" data-source hidden target="_blank" rel="noopener noreferrer" aria-label={t.source}>
+            <span aria-hidden="true">lisible@</span><code data-source-sha></code>
+          </a>
+          <nav class="pv-locales" aria-label={t.languages}>
+            <a href="/preview/" hreflang="fr" lang="fr" data-locale-link="fr" aria-current={isFrench ? "page" : undefined}>FR</a>
+            <a href="/en/preview/" hreflang="en" lang="en" data-locale-link="en" aria-current={isFrench ? undefined : "page"}>EN</a>
+          </nav>
+          <a class="pv-icon-button pv-github" href="https://github.com/didntchooseaname/lisible" target="_blank" rel="noopener noreferrer" aria-label={t.github}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5A4.8 4.8 0 0 0 9 18v4" />
+              <path d="M9 18c-4.5 2-5-2-7-2" />
+            </svg>
+          </a>
+          <button class="pv-button pv-share" type="button" data-share title={t.shareHint}>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>
+            <span data-share-label>{t.share}</span>
+          </button>
+          <button class="pv-icon-button pv-settings-open" type="button" data-settings-open aria-controls="pv-settings" aria-expanded="false" aria-label={t.openSettings}>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="pv-workspace" id="pv-main">
+        <!-- DOM order = keyboard order: variants, then settings, then the preview itself. -->
+        <section class="pv-toolbar" aria-label={t.explore}>
+          <fieldset class="pv-segmented pv-variants" id="pv-variants">
+            <legend class="sr-only">{t.variant}</legend>
+            <div class="pv-segmented__track">
+              {VARIANTS.map(({ id, name }) => (
+                <label>
+                  <input type="radio" name="variant" value={id} checked={id === defaultVariant} />
+                  <span>{name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div class="pv-toolbar__end">
+            <label class="pv-page-field">
+              <span class="sr-only">{t.page}</span>
+              <select name="page" class="pv-select">
+                {PAGE_ORDER.map((page) => <option value={page}>{t.pages[page]}</option>)}
+                <option value="" disabled hidden>{t.otherPage}</option>
+              </select>
+            </label>
+            <fieldset class="pv-segmented pv-viewports">
+              <legend class="sr-only">{t.viewport}</legend>
+              <div class="pv-segmented__track">
+                {VIEWPORTS.map((viewport) => (
+                  <label title={t.viewports[viewport]}>
+                    <input type="radio" name="viewport" value={viewport} checked={viewport === "responsive"} />
+                    <span>
+                      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={viewportIcons[viewport]} />
+                      <span class="sr-only">{t.viewports[viewport]}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+          <p class="pv-variant-note" data-variant-note>{t.descriptions[defaultVariant]}</p>
+        </section>
+
+        <div class="pv-scrim" data-settings-scrim hidden></div>
+        <aside class="pv-settings" id="pv-settings" aria-labelledby="pv-settings-title" data-settings>
+          <div class="pv-settings__header">
+            <h2 id="pv-settings-title">{t.settings}</h2>
+            <button type="button" class="pv-icon-button pv-settings-close" data-settings-close aria-label={t.closeSettings}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+            </button>
+          </div>
+
+          <form class="pv-settings__body" data-settings-form>
+            <section class="pv-group" aria-labelledby="pv-group-appearance">
+              <h3 id="pv-group-appearance">{t.groups.appearance}</h3>
+              <fieldset class="pv-segmented pv-field">
+                <legend class="pv-label">{t.fields.theme}</legend>
+                <div class="pv-segmented__track">
+                  {(["system", "light", "dark"] as const).map((theme) => (
+                    <label><input type="radio" name="theme" value={theme} checked={theme === "system"} /><span>{t.values[theme]}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset class="pv-field pv-accents">
+                <legend class="pv-label">{t.fields.accent}</legend>
+                <div class="pv-accents__list">
+                  {ACCENTS.map((accent) => (
+                    <label class="pv-swatch" title={accent[locale]}>
+                      <input type="radio" name="accent" value={accent.hex} checked={accent.hex === SITE.accent.toLowerCase()} />
+                      <span style={`--swatch: ${accent.hex}`}><span class="sr-only">{accent[locale]}</span></span>
+                    </label>
+                  ))}
+                  <label class="pv-swatch pv-swatch--custom" title={t.fields.customAccent}>
+                    <input type="color" name="custom-accent" value={SITE.accent.toLowerCase()} aria-label={t.fields.customAccent} />
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset class="pv-segmented pv-field">
+                <legend class="pv-label">{t.fields.density}</legend>
+                <div class="pv-segmented__track">
+                  {(["comfortable", "compact"] as const).map((density) => (
+                    <label><input type="radio" name="density" value={density} checked={density === "comfortable"} /><span>{t.values[density]}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset class="pv-segmented pv-field">
+                <legend class="pv-label">{t.fields.motion}</legend>
+                <div class="pv-segmented__track">
+                  {(["full", "reduced"] as const).map((motion) => (
+                    <label><input type="radio" name="motion" value={motion} checked={motion === "full"} /><span>{t.values[motion]}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+            </section>
+
+            <section class="pv-group" aria-labelledby="pv-group-identity">
+              <h3 id="pv-group-identity">{t.groups.identity}</h3>
+              <label class="pv-field">
+                <span class="pv-label">{t.fields.siteTitle}</span>
+                <input class="pv-input" name="title" value="Lisible" maxlength="80" autocomplete="off" spellcheck="false" />
+              </label>
+              <label class="pv-field">
+                <span class="pv-label">{t.fields.author}</span>
+                <input class="pv-input" name="author" value="Lisible" maxlength="80" autocomplete="off" spellcheck="false" />
+              </label>
+            </section>
+
+            <section class="pv-group" aria-labelledby="pv-group-content">
+              <h3 id="pv-group-content">{t.groups.content}</h3>
+              <fieldset class="pv-segmented pv-field">
+                <legend class="pv-label">{t.fields.coverPosition}</legend>
+                <div class="pv-segmented__track">
+                  {(["up", "down"] as const).map((position) => (
+                    <label><input type="radio" name="coverPosition" value={position} checked={position === "down"} /><span>{t.values[position]}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+              {([["covers", t.fields.covers], ["featured", t.fields.featured], ["relatedPosts", t.fields.related]] as const).map(([name, label]) => (
+                <label class="pv-switch">
+                  <span>{label}</span>
+                  <input type="checkbox" role="switch" name={name} checked />
+                </label>
+              ))}
+            </section>
+          </form>
+
+          <div class="pv-settings__footer">
+            <button type="button" class="pv-button pv-button--wide" data-reset>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+              {t.reset}
+            </button>
+          </div>
+        </aside>
+
+        <div class="pv-canvas">
+          <div class="pv-device" data-device data-viewport="responsive">
+            <iframe data-frame="0" title={t.title} referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe>
+            <iframe data-frame="1" title={t.title} referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen" tabindex="-1" aria-hidden="true"></iframe>
+            <div class="pv-empty" data-empty>
+              <span class="pv-spinner" aria-hidden="true"></span>
+              <p data-empty-text>{t.loading}</p>
+            </div>
+          </div>
+          <p class="sr-only" role="status" data-announce></p>
+          <div class="pv-status" data-status hidden>
+            <span class="pv-spinner pv-spinner--small" data-status-spinner aria-hidden="true"></span>
+            <span data-status-text role="status"></span>
+            <button type="button" data-retry hidden>{t.retry}</button>
+          </div>
+        </div>
+      </main>
     </div>
+
+    <script>import "@/scripts/previewer";</script>
   </body>
 </html>
-
-<style is:global>
-  .previewer-page {
-    --previewer-stage: #eef2ef;
-    --previewer-stage-grid: rgb(9 13 10 / 0.055);
-    --previewer-stage-glow: color-mix(in srgb, var(--color-accent) 13%, transparent);
-    --previewer-frame: #fff;
-    --previewer-frame-border: color-mix(in srgb, var(--color-accent) 46%, rgb(9 13 10 / 0.15));
-    --previewer-frame-shadow: color-mix(in srgb, var(--color-accent) 14%, rgb(9 13 10 / 0.16));
-    --previewer-loading: #34443a;
-    --previewer-status: #172019;
-    --previewer-status-border: rgb(9 13 10 / 0.14);
-    --previewer-status-background: rgb(255 255 255 / 0.9);
-    --previewer-status-shadow: rgb(9 13 10 / 0.16);
-    min-width: 20rem;
-    height: 100svh;
-    height: 100dvh;
-    max-height: 100dvh;
-    margin: 0;
-    overflow: hidden;
-    background: var(--color-background);
-    color-scheme: light;
-  }
-
-  .dark .previewer-page {
-    --previewer-stage: #090d0a;
-    --previewer-stage-grid: rgb(255 255 255 / 0.025);
-    --previewer-stage-glow: color-mix(in srgb, var(--color-accent) 10%, transparent);
-    --previewer-frame: #101512;
-    --previewer-frame-border: color-mix(in srgb, var(--color-accent) 52%, rgb(255 255 255 / 0.13));
-    --previewer-frame-shadow: color-mix(in srgb, var(--color-accent) 16%, rgb(0 0 0 / 0.35));
-    --previewer-loading: #d9e5dc;
-    --previewer-status: #d7e2d9;
-    --previewer-status-border: rgb(255 255 255 / 0.12);
-    --previewer-status-background: rgb(10 15 11 / 0.88);
-    --previewer-status-shadow: rgb(0 0 0 / 0.28);
-    color-scheme: dark;
-  }
-
-  .previewer-app {
-    display: grid;
-    width: 100%;
-    height: 100svh;
-    height: 100dvh;
-    max-height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
-    grid-template-rows: 4.25rem minmax(0, 1fr);
-    background: var(--color-background);
-  }
-
-  .previewer-header {
-    position: relative;
-    z-index: 50;
-    display: flex;
-    min-width: 0;
-    padding: 0.625rem 1rem;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    border-bottom: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-background) 94%, transparent);
-    backdrop-filter: blur(18px);
-  }
-
-  .previewer-header__identity,
-  .previewer-header__actions,
-  .previewer-title-row,
-  .previewer-back,
-  .previewer-source,
-  .previewer-button,
-  .previewer-sidebar__header > div {
-    display: flex;
-    align-items: center;
-  }
-
-  .previewer-header__identity { min-width: 0; gap: 0.9rem; }
-  .previewer-header__actions { flex: none; gap: 0.5rem; }
-  .previewer-title-row { gap: 0.55rem; }
-  .previewer-title-row h1 { margin: 0; font-size: 1rem; line-height: 1.15; letter-spacing: -0.02em; }
-  .previewer-header__identity p { margin: 0.2rem 0 0; color: var(--color-muted-foreground); font-size: 0.72rem; }
-  .previewer-header__divider { width: 1px; height: 1.75rem; background: var(--color-border); }
-  .brand-blob { width: 0.8rem; height: 0.8rem; flex: none; border-radius: 45% 55% 65% 35%; background: var(--color-accent); box-shadow: 0 0 1rem color-mix(in srgb, var(--color-accent) 42%, transparent); transform: rotate(-18deg); }
-
-  .previewer-back {
-    min-height: 2.75rem;
-    gap: 0.45rem;
-    border-radius: var(--radius-md);
-    color: var(--color-muted-foreground);
-    font-size: 0.78rem;
-    font-weight: 650;
-    text-decoration: none;
-    transition: color 160ms ease, background 160ms ease;
-  }
-  .previewer-back:hover { color: var(--color-foreground); }
-
-  .previewer-page-locales { display: flex; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
-  .previewer-page-locales a { display: grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; color: var(--color-muted-foreground); font: 700 0.68rem/1 var(--font-mono); text-decoration: none; transition: color 160ms ease, background 160ms ease; }
-  .previewer-page-locales a[aria-current="page"] { color: var(--color-foreground); background: var(--color-secondary); }
-
-  .previewer-theme-switch { min-width: 6.5rem; }
-
-  .previewer-source {
-    min-height: 2.75rem;
-    padding: 0 0.7rem;
-    gap: 0.45rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    color: var(--color-muted-foreground);
-    font-size: 0.68rem;
-    text-decoration: none;
-  }
-  .previewer-source code { color: var(--color-foreground); font-size: 0.66rem; }
-  .previewer-source__dot { width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0.6rem var(--color-accent); }
-
-  .previewer-icon-button,
-  .previewer-button {
-    min-height: 2.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    color: var(--color-foreground);
-    background: var(--color-card);
-    cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
-  }
-  .previewer-icon-button { display: inline-grid; width: 2.75rem; padding: 0; place-items: center; text-decoration: none; }
-  .previewer-button { padding: 0 0.85rem; justify-content: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 700; }
-  .previewer-icon-button:hover,
-  .previewer-button:hover { border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border)); background: var(--color-secondary); }
-  .previewer-button--primary { border-color: var(--color-accent); color: var(--color-accent-foreground); background: var(--color-accent); }
-  .previewer-button--primary:hover { color: var(--color-accent-foreground); background: color-mix(in srgb, var(--color-accent) 88%, black); }
-  .previewer-button--wide { flex: 1; }
-  .previewer-settings-open { display: none; }
-
-  .previewer-workspace { position: relative; display: grid; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; grid-template-columns: minmax(0, 1fr) 21.5rem; }
-  .previewer-canvas { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; padding: clamp(0.55rem, 1.5vw, 1rem); background-color: var(--previewer-stage); background-image: linear-gradient(var(--previewer-stage-grid) 1px, transparent 1px), linear-gradient(90deg, var(--previewer-stage-grid) 1px, transparent 1px), radial-gradient(circle at 48% 10%, var(--previewer-stage-glow), transparent 38rem); background-size: 2rem 2rem, 2rem 2rem, auto; }
-  .previewer-device { position: relative; width: 100%; height: 100%; max-height: 100%; margin: auto; overflow: hidden; border: 1px solid var(--previewer-frame-border); border-radius: 0.75rem; background: var(--previewer-frame); box-shadow: 0 1.8rem 5rem var(--previewer-frame-shadow); transition: width 220ms ease, max-width 220ms ease, border-radius 220ms ease; }
-  .previewer-device--desktop { max-width: 90rem; }
-  .previewer-device--tablet { width: min(48rem, 100%); }
-  .previewer-device--mobile { width: min(24.375rem, 100%); border-radius: 1.45rem; }
-  .previewer-device iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; pointer-events: none; background: var(--previewer-frame); color-scheme: inherit; transition: opacity 180ms ease; }
-  .previewer-device iframe.is-active { z-index: 2; opacity: 1; pointer-events: auto; }
-  .previewer-empty { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 0.75rem; color: var(--previewer-loading); text-align: center; }
-  .previewer-empty strong { max-width: 28rem; font-size: 0.84rem; }
-  .is-spinning { animation: previewer-spin 0.8s linear infinite; }
-  @keyframes previewer-spin { to { transform: rotate(360deg); } }
-
-  .previewer-status { position: absolute; z-index: 5; left: 50%; bottom: 1.65rem; display: flex; min-height: 2rem; padding: 0.35rem 0.7rem; align-items: center; gap: 0.42rem; border: 1px solid var(--previewer-status-border); border-radius: 999px; color: var(--previewer-status); background: var(--previewer-status-background); box-shadow: 0 0.75rem 2rem var(--previewer-status-shadow); opacity: 1; font-size: 0.67rem; transform: translateX(-50%); transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease; visibility: visible; backdrop-filter: blur(10px); }
-  .previewer-status.is-hidden { opacity: 0; pointer-events: none; transform: translate(-50%, 0.45rem); visibility: hidden; }
-  .previewer-status.is-error { max-width: min(34rem, calc(100% - 2rem)); border-color: rgb(239 68 68 / 0.45); color: #fecaca; border-radius: 0.6rem; }
-  .previewer-status button { display: inline-flex; min-height: 1.75rem; padding: 0 0.45rem; align-items: center; gap: 0.3rem; border: 0; border-radius: 0.35rem; color: inherit; background: color-mix(in srgb, currentColor 9%, transparent); cursor: pointer; }
-
-  .previewer-sidebar { position: relative; z-index: 20; display: grid; min-width: 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; border-left: 1px solid var(--color-border); background: var(--color-background); }
-  .previewer-sidebar__header { display: flex; min-height: 3.25rem; padding: 0.45rem 0.75rem 0.45rem 1rem; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); }
-  .previewer-sidebar__header > div { gap: 0.5rem; font-size: 0.8rem; }
-  .previewer-sidebar__header .previewer-icon-button { display: none; }
-  .previewer-sidebar__body { min-height: 0; padding: 0.35rem 1rem 1rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-  .previewer-sidebar__footer { display: flex; padding: 0.85rem 1rem; gap: 0.65rem; border-top: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent); background: var(--color-background); }
-
-  .previewer-group { min-width: 0; margin: 0; padding: 1.15rem 0 1.3rem; border: 0; }
-  .previewer-group + .previewer-group { border-top: 1px solid color-mix(in srgb, var(--color-border) 78%, transparent); }
-  .previewer-group:last-child { padding-bottom: 0.35rem; }
-  .previewer-group > legend { width: 100%; margin: 0 0 1rem; color: var(--color-muted-foreground); font: 700 0.62rem/1 var(--font-mono); letter-spacing: 0.11em; text-transform: uppercase; }
-  .previewer-group > legend::before { display: inline-block; width: 0.8rem; height: 2px; margin-right: 0.5rem; vertical-align: 0.2em; border-radius: 999px; background: var(--color-accent); content: ""; }
-  .previewer-field { display: grid; margin-top: 0.9rem; gap: 0.42rem; }
-  .previewer-field:first-of-type { margin-top: 0; }
-  .previewer-field > span:first-child,
-  .previewer-segmented legend { color: var(--color-muted-foreground); font-size: 0.68rem; font-weight: 650; }
-  .previewer-field input:not([type="color"]),
-  .previewer-field select { width: 100%; min-height: 2.75rem; padding: 0 0.7rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-foreground); background-color: var(--color-card); font: 500 0.78rem/1.2 var(--font-sans); transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
-  .previewer-field select {
-    appearance: none;
-    padding-inline-end: 2.4rem;
-    color-scheme: dark;
-    background-image: linear-gradient(45deg, transparent 50%, var(--color-muted-foreground) 50%), linear-gradient(135deg, var(--color-muted-foreground) 50%, transparent 50%);
-    background-position: calc(100% - 1rem) calc(50% - 1px), calc(100% - 0.72rem) calc(50% - 1px);
-    background-repeat: no-repeat;
-    background-size: 0.32rem 0.32rem, 0.32rem 0.32rem;
-    cursor: pointer;
-  }
-  :root:not(.dark) .previewer-field select { color-scheme: light; }
-  .previewer-field select:hover { border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border)); background-color: var(--color-secondary); }
-  .previewer-field select:focus-visible,
-  .previewer-field input:not([type="color"]):focus-visible { border-color: var(--color-accent); outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 20%, transparent); }
-  .previewer-field select:disabled { opacity: 0.55; cursor: wait; }
-  .previewer-field select option { color: var(--color-foreground); background: var(--color-card); }
-  .previewer-variant-description { margin: 0.45rem 0 0; color: var(--color-muted-foreground); font-size: 0.66rem; line-height: 1.45; }
-
-  .previewer-segmented { min-width: 0; margin: 0.85rem 0 0; padding: 0; border: 0; }
-  .previewer-segmented > div { display: grid; margin-top: 0.4rem; grid-auto-flow: column; grid-auto-columns: 1fr; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
-  .previewer-segmented button { display: flex; min-width: 0; min-height: 2.75rem; padding: 0.35rem; align-items: center; justify-content: center; gap: 0.28rem; border: 0; border-right: 1px solid var(--color-border); color: var(--color-muted-foreground); background: transparent; cursor: pointer; font-size: 0.62rem; transition: color 160ms ease, background 160ms ease; }
-  .previewer-segmented button:last-child { border-right: 0; }
-  .previewer-segmented button[aria-pressed="true"] { color: var(--color-foreground); background: var(--color-secondary); box-shadow: inset 0 -2px var(--color-accent); }
-
-  .previewer-accent-picker { position: relative; }
-  .previewer-color { display: flex; width: 100%; min-height: 2.75rem; padding: 0.38rem 0.65rem 0.38rem 0.42rem; align-items: center; justify-content: space-between; gap: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-foreground); background: var(--color-card); cursor: pointer; transition: border-color 160ms ease, box-shadow 160ms ease; }
-  .previewer-color:hover { border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border)); }
-  .previewer-color:focus-visible { border-color: var(--color-accent); outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 20%, transparent); }
-  .previewer-color__wheel { display: grid; width: 2rem; height: 2rem; padding: 2px; place-items: center; border-radius: 50%; background: conic-gradient(#ef4444, #f59e0b, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444); }
-  .previewer-color__wheel > span { display: grid; width: 1.65rem; height: 1.65rem; place-items: center; border: 2px solid var(--color-card); border-radius: 50%; color: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.16); }
-  .previewer-color code { color: var(--color-muted-foreground); font: 600 0.68rem/1 var(--font-mono); letter-spacing: 0.035em; }
-  .previewer-color-popover { position: absolute; z-index: 50; top: calc(100% + 0.45rem); right: 0; width: 13rem; padding: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); color: var(--color-foreground); background: var(--color-popover); box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.24); user-select: none; }
-  .previewer-color-sv { position: relative; width: 100%; height: 8.25rem; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: crosshair; touch-action: none; }
-  .previewer-color-hue { position: relative; width: 100%; height: 0.875rem; margin-top: 0.75rem; border: 1px solid var(--color-border); border-radius: 999px; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); cursor: ew-resize; touch-action: none; }
-  .previewer-color-sv:focus-visible,
-  .previewer-color-hue:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
-  .previewer-color-cursor { position: absolute; width: 0.875rem; height: 0.875rem; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.68), inset 0 0 0 1px rgb(0 0 0 / 0.32); pointer-events: none; transform: translate(-50%, -50%); }
-  .previewer-color-hue .previewer-color-cursor { top: 50%; }
-  .previewer-color-hex { display: block; margin-top: 0.75rem; color: var(--color-muted-foreground); font: 600 0.68rem/1 var(--font-mono); letter-spacing: 0.035em; }
-
-  .previewer-toggle { position: relative; display: grid; min-height: 2.9rem; padding: 0.4rem 0; grid-template-columns: 1fr auto; align-items: center; gap: 0.75rem; color: var(--color-foreground); cursor: pointer; font-size: 0.74rem; }
-  .previewer-toggle input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .previewer-toggle__track { position: relative; width: 2.25rem; height: 1.25rem; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-secondary); transition: background 160ms ease, border-color 160ms ease; }
-  .previewer-toggle__track > span { position: absolute; top: 0.17rem; left: 0.17rem; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--color-muted-foreground); transition: transform 160ms ease, background 160ms ease; }
-  .previewer-toggle input:checked + .previewer-toggle__track { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 24%, var(--color-secondary)); }
-  .previewer-toggle input:checked + .previewer-toggle__track > span { background: var(--color-accent); transform: translateX(0.98rem); }
-  .previewer-toggle input:focus-visible + .previewer-toggle__track { outline: 2px solid var(--color-ring); outline-offset: 2px; }
-
-  .previewer-scrim { display: none; }
-
-  @media (max-width: 63.99rem) {
-    .previewer-workspace { grid-template-columns: minmax(0, 1fr); }
-    .previewer-settings-open { display: inline-grid; }
-    .previewer-sidebar { position: fixed; z-index: 90; top: 0; right: 0; bottom: 0; width: min(23rem, calc(100vw - 1.5rem)); border-left: 1px solid var(--color-border); box-shadow: -2rem 0 5rem rgb(0 0 0 / 0.34); transform: translateX(105%); transition: transform 220ms ease; }
-    .previewer-sidebar.is-open { transform: translateX(0); }
-    .previewer-sidebar__header { padding-top: max(0.45rem, env(safe-area-inset-top)); }
-    .previewer-sidebar__header .previewer-icon-button { display: inline-grid; }
-    .previewer-sidebar__footer { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
-    .previewer-scrim { position: fixed; z-index: 80; inset: 0; display: block; border: 0; background: rgb(0 0 0 / 0.58); opacity: 0; visibility: hidden; cursor: pointer; transition: opacity 180ms ease, visibility 180ms ease; }
-    .previewer-scrim.is-open { opacity: 1; visibility: visible; }
-  }
-
-  @media (max-width: 47.99rem) {
-    .previewer-app { grid-template-rows: 3.75rem minmax(0, 1fr); }
-    .previewer-header { padding-inline: 0.65rem; }
-    .previewer-header__identity { gap: 0.55rem; }
-    .previewer-header__divider,
-    .previewer-header__identity p,
-    .previewer-source { display: none; }
-    .previewer-back { width: 2.75rem; flex: none; justify-content: center; }
-    .previewer-back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .previewer-header__actions { gap: 0.35rem; }
-    .previewer-page-locales a { min-width: 2.75rem; min-height: 2.75rem; }
-    .previewer-share-button { display: none; }
-    .previewer-theme-switch { min-width: 2.75rem; }
-    .previewer-header__actions .previewer-button { width: 2.75rem; padding: 0; }
-    .previewer-header__actions .previewer-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .previewer-canvas { padding: 0.4rem; }
-    .previewer-device { border-radius: 0.55rem; }
-    .previewer-status { bottom: 1rem; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .previewer-device,
-    .previewer-device iframe,
-    .previewer-sidebar,
-    .previewer-scrim,
-    .previewer-toggle__track,
-    .previewer-toggle__track > span { transition: none; }
-    .is-spinning { animation: none; }
-  }
-</style>

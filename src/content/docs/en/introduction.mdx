@@ -7,6 +7,8 @@ badge: "Start"
 draft: false
 ---
 
+import Illustration from "@/components/Illustration.astro";
+
 Lisible is a static blog framework built with Astro. It combines one audited functional core, six interchangeable visual experiences and a bilingual editorial pipeline. Content stays unique: switching variants never duplicates posts or configuration.
 
 :::tip[The promise]
@@ -28,16 +30,7 @@ One command, `bun create lisible`, then a fast, accessible, indexable site ready
 
 ## Mental model
 
-```mermaid
-flowchart LR
-  C["Shared content\nMDX by default"] --> A["Astro collection"]
-  S["Configuration\nsite + features"] --> V["Active variant"]
-  A --> V
-  V --> H["Static HTML"]
-  V --> I["Interactive islands"]
-  H --> D["dist/"]
-  I --> D
-```
+<Illustration id="overview" />
 
 The `shared/` directory owns common data. The `versions/<variant>/` directory owns presentation. Root scripts select the variant, then delegate `dev`, `build` and `preview` to the matching package.
 

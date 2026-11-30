@@ -5,6 +5,7 @@ export const SITE = {
   url: "https://lisible.xsec.fr",
   accent: "#22C55E",
   repo: "https://github.com/didntchooseaname/lisible-docs",
+  frameworkRepo: "https://github.com/didntchooseaname/lisible",
   docsRepo: "https://github.com/didntchooseaname/lisible-docs",
 } as const;
 

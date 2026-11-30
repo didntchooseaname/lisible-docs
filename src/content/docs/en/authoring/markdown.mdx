@@ -7,59 +7,42 @@ badge: "Interactive"
 draft: false
 ---
 
-Lisible supports standard Markdown, GFM and several extensions designed for technical writing. Every example below first shows the code to write, followed by its actual rendering. Behavior matches across all six variants even when their styling changes. For real interactions, continue with [MDX components](/en/docs/authoring/mdx/).
+Lisible supports standard Markdown, GFM and several extensions designed for technical writing. Every example below shows the code to write on the left and its actual rendering on the right, stacked on narrow screens. Behavior matches across all six variants even when their styling changes. For real interactions, continue with [MDX components](/en/docs/authoring/mdx/).
 
 ## Headings and paragraphs
 
 Use a single level-one title in frontmatter through `title`. Start the article body at `##` for main sections, then move down without skipping a level. Level-two through level-four headings automatically receive a copyable anchor.
 
-**Code**
-
+:::example
 ```markdown
 #### An example heading
 
 A paragraph remains one sequence of lines without a blank line.
 A blank line starts a new paragraph.
 ```
-
-**Rendered output**
-
-#### An example heading
-
-A paragraph remains one sequence of lines without a blank line.
-A blank line starts a new paragraph.
+:::
 
 ## Inline formatting
 
 Use emphasis to structure a sentence, not as a replacement for headings. GFM adds strikethrough text. Inline code suits short commands, filenames and identifiers. The HTML `mark` and `kbd` elements are accepted in MDX for highlighting and keyboard keys.
 
-**Code**
-
+:::example
 ```markdown
 Text can be **important**, *nuanced*, ~~obsolete~~ or contain `const value = 1`.
 
 Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to open <mark>search</mark>.
 ```
-
-**Rendered output**
-
-Text can be **important**, *nuanced*, ~~obsolete~~ or contain `const value = 1`.
-
-Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to open <mark>search</mark>.
+:::
 
 ## Links
 
 Link text should describe its destination. Use a route starting with `/` for an internal page and an absolute URL for an external website. An optional title can add hover context but does not replace descriptive link text.
 
-**Code**
-
+:::example
 ```markdown
 Read the [content model](/en/docs/authoring/content/) or the [Astro documentation](https://docs.astro.build/ "Official Astro documentation").
 ```
-
-**Rendered output**
-
-Read the [content model](/en/docs/authoring/content/) or the [Astro documentation](https://docs.astro.build/ "Official Astro documentation").
+:::
 
 ## Images
 
@@ -67,22 +50,17 @@ Put shared files in `public/images`, then reference them from the site root. Alt
 
 Dimensions are not your responsibility: at build time Lisible reads the intrinsic size of every local image (SVG, PNG, JPEG, GIF) and sets `width`, `height`, `loading="lazy"` and `decoding="async"` on the emitted tag. Space is reserved before the image loads, so it never shifts the layout.
 
-**Code**
-
+:::example
 ```markdown
-![Astro islands pipeline](/images/demo-ilots.svg "Rendering pipeline")
+![Static page whose three interactive islands hydrate at different moments](/images/demo-ilots.svg "Islands architecture")
 ```
-
-**Rendered output**
-
-![Astro islands pipeline](/images/demo-ilots.svg "Rendering pipeline")
+:::
 
 ## Lists
 
 Markdown supports unordered, ordered and nested lists. GFM adds tasks through `- [ ]` and `- [x]`; rendered checkboxes are informational and do not modify the source file.
 
-**Code**
-
+:::example
 ```markdown
 - Write the draft
   - Add examples
@@ -94,81 +72,50 @@ Markdown supports unordered, ordered and nested lists. GFM adds tasks through `-
 - [x] Documentation written
 - [ ] Review complete
 ```
-
-**Rendered output**
-
-- Write the draft
-  - Add examples
-- Review the content
-
-1. Build the site
-2. Check the links
-
-- [x] Documentation written
-- [ ] Review complete
+:::
 
 ## Blockquotes
 
 Prefix every quoted paragraph with `>`. A nested quote uses `>>`. Add the source in the prose or through a link: Markdown cannot infer it.
 
-**Code**
-
+:::example
 ```markdown
 > Performance is an editorial feature.
 >
 > Lisible team
 ```
-
-**Rendered output**
-
-> Performance is an editorial feature.
->
-> Lisible team
+:::
 
 ## Tables
 
 The second line defines each column’s alignment: `:---` for left, `:---:` for center and `---:` for right. Wide tables become horizontally scrollable on small screens.
 
-**Code**
-
+:::example
 ```markdown
 | Variant | Use | Posts |
 | :--- | :---: | ---: |
 | Organique | Editorial | 12 |
 | Terminal | Technical | 8 |
 ```
-
-**Rendered output**
-
-| Variant | Use | Posts |
-| :--- | :---: | ---: |
-| Organique | Editorial | 12 |
-| Terminal | Technical | 8 |
+:::
 
 ## Footnotes
 
 A `[^id]` reference points to a definition with the same identifier. Definitions can stay near their source paragraph; the renderer gathers them at the end of the page and adds return links automatically.
 
-**Code**
-
+:::example
 ```markdown
 Islands reduce the JavaScript sent to the browser.[^islands]
 
 [^islands]: Astro hydrates only components marked with a client directive.
 ```
-
-**Rendered output**
-
-Islands reduce the JavaScript sent to the browser.[^islands]
-
-[^islands]: Astro hydrates only components marked with a client directive.
+:::
 
 ## Collapsible details
 
 The native HTML `details` element hides non-essential supporting content. Its `summary` should clearly announce what will be revealed. Add `open` to display the content on initial load.
 
-**Code**
-
+:::example
 ```html
 <details>
   <summary>Show the complete command</summary>
@@ -176,21 +123,13 @@ The native HTML `details` element hides non-essential supporting content. Its `s
   Run `bun run check:all` before deployment.
 </details>
 ```
-
-**Rendered output**
-
-<details>
-  <summary>Show the complete command</summary>
-
-  Run `bun run check:all` before deployment.
-</details>
+:::
 
 ## Horizontal rule
 
 Three hyphens on their own line create a thematic break. Reserve it for significant topic changes; headings are sufficient in most sections.
 
-**Code**
-
+:::example
 ```markdown
 End of the first part.
 
@@ -198,14 +137,7 @@ End of the first part.
 
 Start of the next part.
 ```
-
-**Rendered output**
-
-End of the first part.
-
----
-
-Start of the next part.
+:::
 
 ## Callouts
 
@@ -219,8 +151,7 @@ A callout highlights information that deserves a specific level of attention. Av
 | `warning` | recoverable risk or unexpected behavior |
 | `caution` | data loss, security or hard-to-reverse action |
 
-**Code**
-
+::::example
 ```markdown
 :::note[Context]
 Drafts remain visible during development.
@@ -242,46 +173,19 @@ Check internal links.
 Back up data before a migration.
 :::
 ```
-
-**Rendered output**
-
-:::note[Context]
-Drafts remain visible during development.
-:::
-
-:::tip[Save time]
-Run checks before pushing.
-:::
-
-:::important[Required configuration]
-Set the public URL before building.
-:::
-
-:::warning[Before deploying]
-Check internal links.
-:::
-
-:::caution[Destructive action]
-Back up data before a migration.
-:::
+::::
 
 ### Collapsible callout
 
 Add the `{collapse}` attribute after the title to turn the callout into a native collapsible region. Its content remains in the page and must therefore never contain a secret.
 
-**Code**
-
+::::example
 ```markdown
 :::note[Optional details]{collapse}
 This explanation can be opened on demand.
 :::
 ```
-
-**Rendered output**
-
-:::note[Optional details]{collapse}
-This explanation can be opened on demand.
-:::
+::::
 
 ## Expressive Code blocks
 
@@ -303,8 +207,7 @@ Expressive Code provides Shiki highlighting, copy controls, a language badge, fi
 
 A block can combine neutral highlights, additions and deletions. Selectors accept one line, comma-separated lines and inclusive ranges. Text before `:` adds a visible label.
 
-**Code**
-
+:::example
 ~~~markdown
 ```ts title="src/users.ts" {2,8-9} ins={"Added":4-5} del={"Removed":7}
 interface User {
@@ -319,28 +222,13 @@ export function displayName(user: User) {
 }
 ```
 ~~~
-
-**Rendered output**
-
-```ts title="src/users.ts" {2,8-9} ins={"Added":4-5} del={"Removed":7}
-interface User {
-  id: string;
-  name: string;
-  plan: "free" | "pro";
-  lastLogin: Date;
-}
-const legacyUser = loadLegacyUser();
-export function displayName(user: User) {
-  return user.name.trim();
-}
-```
+:::
 
 ### Inline markers
 
 A quoted string highlights all its occurrences. Prefix it with `ins=` or `del=` to give it inserted or deleted meaning. A `/.../` expression accepts regular expressions; when it contains a capture group, only the captured part is marked.
 
-**Code**
-
+:::example
 ~~~markdown
 ```ts "user.name" ins="cache.get" del="legacyToken" /user(Id|Name)/
 const userId = request.params.id;
@@ -349,22 +237,13 @@ const cached = cache.get(userId);
 return user.name ?? cached;
 ```
 ~~~
-
-**Rendered output**
-
-```ts "user.name" ins="cache.get" del="legacyToken" /user(Id|Name)/
-const userId = request.params.id;
-const legacyToken = request.headers.token;
-const cached = cache.get(userId);
-return user.name ?? cached;
-```
+:::
 
 ### Diff with language highlighting
 
 The `diff` language interprets `+` and `-` as additions and deletions. Add `lang="ts"` to keep TypeScript highlighting; alignment whitespace before unchanged lines is removed in the rendered block.
 
-**Code**
-
+:::example
 ~~~markdown
 ```diff lang="ts" title="src/config.ts"
   export const config = {
@@ -374,23 +253,13 @@ The `diff` language interprets `+` and `-` as additions and deletions. Add `lang
   };
 ```
 ~~~
-
-**Rendered output**
-
-```diff lang="ts" title="src/config.ts"
-  export const config = {
--   locale: "fr",
-+   locale: "en",
-    trailingSlash: true,
-  };
-```
+:::
 
 ### Collapsible code sections
 
 `collapse` accepts multiple ranges. The project uses `collapseStyle=collapsible-auto` by default: the summary remains available after expansion and is placed on the most logical side of the range. Other values are `github` (one-way expansion), `collapsible-start` (summary first) and `collapsible-end` (summary last). Add `collapsePreserveIndent=false` to align the summary to the left.
 
-**Code**
-
+:::example
 ~~~markdown
 ```ts title="src/server.ts" collapse={1-4,8-10} collapseStyle=collapsible-auto
 import { logger } from "./logger";
@@ -405,28 +274,13 @@ console.log("ready");
 process.on("SIGTERM", shutdown);
 ```
 ~~~
-
-**Rendered output**
-
-```ts title="src/server.ts" collapse={1-4,8-10} collapseStyle=collapsible-auto
-import { logger } from "./logger";
-import { metrics } from "./metrics";
-const app = createApp();
-app.use(logger, metrics);
-app.get("/health", () => {
-  return new Response("ok");
-});
-app.listen(4321);
-console.log("ready");
-process.on("SIGTERM", shutdown);
-```
+:::
 
 ### Frames, numbering and wrapping
 
 `title` automatically creates an editor frame for a file. Shell languages use a terminal; `frame="none"` suits isolated commands. `startLineNumber` changes displayed numbers only: markers still count from the first source line.
 
-**Code**
-
+:::example
 ~~~markdown
 ```ts title="src/config.ts" startLineNumber=40 wrap=true preserveIndent=true hangingIndent=2 {2}
 export const description =
@@ -437,17 +291,7 @@ export const description =
 bun run check:all
 ```
 ~~~
-
-**Rendered output**
-
-```ts title="src/config.ts" startLineNumber=40 wrap=true preserveIndent=true hangingIndent=2 {2}
-export const description =
-  "A deliberately long line that preserves its indentation when it wraps inside a narrow content column.";
-```
-
-```bash frame="none" showLineNumbers=false
-bun run check:all
-```
+:::
 
 References: [text and line markers](https://expressive-code.com/key-features/text-markers/), [frames](https://expressive-code.com/key-features/frames/), [line numbers](https://expressive-code.com/plugins/line-numbers/), [word wrap](https://expressive-code.com/key-features/word-wrap/) and [collapsible sections](https://expressive-code.com/plugins/collapsible-sections/).
 
@@ -455,8 +299,7 @@ References: [text and line markers](https://expressive-code.com/key-features/tex
 
 KaTeX renders LaTeX expressions. A formula between two `$` delimiters stays inline; a block wrapped in `$$` is centered and separated from the paragraph. Use LaTeX commands supported by KaTeX.
 
-**Code**
-
+:::example
 ```markdown
 The relation $E = mc^2$ is rendered inside the sentence.
 
@@ -464,21 +307,13 @@ $$
 L = -\sum_{i=1}^{n} y_i \log(\hat{y}_i)
 $$
 ```
-
-**Rendered output**
-
-The relation $E = mc^2$ is rendered inside the sentence.
-
-$$
-L = -\sum_{i=1}^{n} y_i \log(\hat{y}_i)
-$$
+:::
 
 ## Mermaid
 
 A `mermaid` fence becomes an interactive diagram. Its toolbar provides zoom, pan, reset, source copy and full-screen controls; colors synchronize with the light or dark theme. Full screen uses the browser API when available and a viewport overlay fallback otherwise. Exit with the toolbar button or <kbd>Escape</kbd>. The content itself follows Mermaid syntax.
 
-**Code**
-
+:::example
 ~~~markdown
 ```mermaid
 flowchart TD
@@ -488,16 +323,7 @@ flowchart TD
   HTML --> M[Interactive Mermaid]
 ```
 ~~~
-
-**Rendered output**
-
-```mermaid
-flowchart TD
-  MD[Markdown] --> R[remark]
-  R --> H[rehype]
-  H --> HTML[Static HTML]
-  HTML --> M[Interactive Mermaid]
-```
+:::
 
 :::caution[Mermaid block]
 Use a direct `mermaid` fence. Do not wrap it in an MDX code component: the plugin must recognize it before Expressive Code rendering.

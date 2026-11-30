@@ -1,0 +1,99 @@
+---
+/**
+ * Documentation illustrations, drawn in HTML and CSS rather than SVG so their text stays
+ * readable at any width: a flow runs left to right when the figure is wide enough and top to
+ * bottom otherwise. Each flow is an ordered list, read in order by assistive technology.
+ * Colours come from the site tokens, so the figures follow the theme and the reader's accent,
+ * with no JavaScript. The figure data lives in src/lib/illustrations.ts.
+ *
+ *   <Illustration id="overview" />            // locale from the page URL
+ *   <Illustration id="islands" locale="en" />
+ */
+import type { Locale } from "@/i18n/ui";
+import { figures, type Figure, type FlowNode, type IllustrationId } from "@/lib/illustrations";
+
+interface Props {
+  id: IllustrationId;
+  locale?: Locale;
+}
+
+const { id } = Astro.props;
+const locale: Locale = Astro.props.locale ?? (Astro.currentLocale === "en" ? "en" : "fr");
+const figure = (figures[id] as Record<Locale, Figure>)[locale];
+const back = locale === "fr" ? "retour : " : "back: ";
+const stageCount = figure.kind === "flow" ? figure.stages.length : 0;
+const length = stageCount >= 5 ? "long" : "short";
+const nodesOf = (stage: FlowNode | FlowNode[]) => (Array.isArray(stage) ? stage : [stage]);
+---
+
+<figure class="docs-figure" data-illustration={id} data-length={length}>
+  {figure.kind === "flow" && (
+    <ol class="docs-flow" aria-label={figure.title}>
+      {figure.stages.map((stage, index) => {
+        const link = figure.links[index];
+        return (
+          <li class="docs-flow__stage">
+            <div class:list={["docs-flow__nodes", { "docs-flow__nodes--many": Array.isArray(stage) }]}>
+              {nodesOf(stage).map((node) => (
+                <div class:list={["docs-flow__node", { "docs-flow__node--accent": node.tone === "accent" }]}>
+                  <span class:list={["docs-flow__label", { "docs-flow__label--code": node.code }]}>{node.label}</span>
+                  {node.detail && <span class="docs-flow__detail">{node.detail}</span>}
+                </div>
+              ))}
+            </div>
+            {link && (
+              <div class:list={["docs-flow__link", { "docs-flow__link--both": link.back !== undefined }]}>
+                <span class="docs-flow__arrow" aria-hidden="true"></span>
+                {link.label && <span class="docs-flow__link-label">{link.label}</span>}
+                {link.back !== undefined && (
+                  <>
+                    <span class="docs-flow__arrow docs-flow__arrow--back" aria-hidden="true"></span>
+                    <span class="docs-flow__link-label docs-flow__link-label--back">
+                      <span class="sr-only">{back}</span>{link.back}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  )}
+  {figure.kind === "page" && (
+    <div class="docs-page-mock" role="img" aria-label={`${figure.title}. ${figure.caption}`}>
+      <div class="docs-page-mock__bar" aria-hidden="true">
+        <span class="docs-page-mock__brand"></span>
+        <span class="docs-page-mock__line docs-page-mock__line--short"></span>
+        <span class="docs-page-mock__line docs-page-mock__line--short"></span>
+        <span class="docs-page-mock__island">
+          <strong>{figure.islands.header[0]}</strong><code>{figure.islands.header[1]}</code>
+        </span>
+      </div>
+      <div class="docs-page-mock__body" aria-hidden="true">
+        <div class="docs-page-mock__article">
+          <span class="docs-page-mock__static">{figure.staticLabel}</span>
+          <span class="docs-page-mock__line docs-page-mock__line--title"></span>
+          <span class="docs-page-mock__line"></span>
+          <span class="docs-page-mock__line"></span>
+          <span class="docs-page-mock__line docs-page-mock__line--end"></span>
+          <span class="docs-page-mock__line"></span>
+          <span class="docs-page-mock__line docs-page-mock__line--end"></span>
+        </div>
+        <div class="docs-page-mock__aside">
+          <span class="docs-page-mock__island">
+            <strong>{figure.islands.aside[0]}</strong><code>{figure.islands.aside[1]}</code>
+          </span>
+          <span class="docs-page-mock__line"></span>
+          <span class="docs-page-mock__line docs-page-mock__line--end"></span>
+        </div>
+      </div>
+      <div class="docs-page-mock__footer" aria-hidden="true">
+        <span class="docs-page-mock__island docs-page-mock__island--wide">
+          <strong>{figure.islands.footer[0]}</strong><code>{figure.islands.footer[1]}</code>
+        </span>
+      </div>
+    </div>
+  )}
+  <figcaption>{figure.caption}</figcaption>
+</figure>

@@ -1,5 +1,6 @@
 ---
 import appCssUrl from "@/styles/app.css?url";
+import interLatinUrl from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import "katex/dist/katex.min.css";
 import { ClientRouter } from "astro:transitions";
 import type { MarkdownHeading } from "astro";
@@ -46,6 +47,8 @@ const editUrl = SITE.docsRepo
   <head>
     <meta charset="utf-8" />
     <link rel="stylesheet" href={appCssUrl} />
+    <!-- Inter ready at first paint: without it the title and description re-wrap on swap (CLS). -->
+    <link rel="preload" href={interLatinUrl} as="font" type="font/woff2" crossorigin />
     <script is:inline define:vars={{ siteAccent: SITE.accent }}>
       (function () {
         const media = window.matchMedia("(prefers-color-scheme: dark)");

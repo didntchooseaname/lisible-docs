@@ -6,6 +6,8 @@ order: 0
 draft: false
 ---
 
+import Illustration from "@/components/Illustration.astro";
+
 Posts live in one shared collection. The directory prefix determines the locale and the filename determines the public slug.
 
 ```text
@@ -34,15 +36,7 @@ draft: true
 
 ## Publishing lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> Draft
-  Draft --> Review: content complete
-  Review --> Draft: corrections
-  Review --> Published: draft = false
-  Published --> Updated: updatedDate
-  Updated --> Published
-```
+<Illustration id="lifecycle" />
 
 Drafts are visible during development and excluded from production, RSS, sitemap, tags and Pagefind.
 

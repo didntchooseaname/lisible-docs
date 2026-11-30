@@ -10,28 +10,14 @@ draft: false
 import { Tabs, Tab } from "@/components/ui/tabs";
 import { Steps, Step } from "@/components/ui/steps";
 import Spoiler from "@/components/Spoiler.astro";
-import { Tree as FileTreeDemo } from "../../../../../vendor/lisible/shared/components/ui/file-tree";
+import { Tree } from "../../../../../vendor/lisible/shared/components/ui/file-tree";
+import Diagram from "../../../../../vendor/lisible/shared/components/Diagram.astro";
 
-export const fileTreeDemoElements = [
-  {
-    id: "src",
-    name: "src",
-    type: "folder",
-    children: [
-      { id: "pages", name: "pages", type: "folder", children: [{ id: "home", name: "HomePage.astro", type: "file" }] },
-      { id: "styles", name: "styles.css", type: "file" },
-    ],
-  },
-  { id: "config", name: "lisible.config.json", type: "file" },
-];
-
-MDX is Lisible’s default article format. It keeps all syntax presented in [Extended Markdown](/en/docs/authoring/markdown/) and allows components inside prose. Every reference below shows complete copyable code, followed immediately by its actual rendering.
+MDX is Lisible’s default article format. It keeps all syntax presented in [Extended Markdown](/en/docs/authoring/markdown/) and allows components inside prose. Every reference below shows complete copyable code on the left and its actual rendering on the right.
 
 ## Imports
 
 React and Astro components must be imported after frontmatter and before the first content. An import adds no browser JavaScript until its component is used. The `github` and `drawio` Markdown directives are provided by the processing pipeline and require no import.
-
-**Code**
 
 ```mdx
 ---
@@ -46,8 +32,6 @@ import { Tree } from "@shared/components/ui/file-tree";
 import Spoiler from "@/components/Spoiler.astro";
 import Diagram from "@shared/components/Diagram.astro";
 ```
-
-**Rendered output**
 
 Imports produce no visible element. They simply make `Tree`, `Tabs`, `Tab`, `Steps`, `Step`, `Spoiler` and `Diagram` available to the examples that follow.
 
@@ -70,8 +54,7 @@ Every element needs a unique `id` and a `name`. Set `type` to `file` or `folder`
 
 In an MDX island, use `"default"` or `"none"` for `sort` because Astro serializes properties across the server/client boundary. A comparator function belongs inside a React wrapper component.
 
-**Code**
-
+:::example
 ```mdx
 import { Tree } from "@shared/components/ui/file-tree";
 
@@ -98,15 +81,7 @@ import { Tree } from "@shared/components/ui/file-tree";
   ]}
 />
 ```
-
-**Rendered output**
-
-<FileTreeDemo
-  client:load
-  initialExpandedItems={["src", "pages"]}
-  initialSelectedId="home"
-  elements={fileTreeDemoElements}
-/>
+:::
 
 ## Tabs
 
@@ -122,8 +97,7 @@ import { Tree } from "@shared/components/ui/file-tree";
 
 `Tab` accepts MDX content and an optional `className` property. Keep the number of `Tab` children equal to the number of labels: panels are matched by position.
 
-**Code**
-
+:::example
 ~~~mdx
 import { Tabs, Tab } from "@/components/ui/tabs";
 
@@ -159,40 +133,7 @@ import { Tabs, Tab } from "@/components/ui/tabs";
   </Tab>
 </Tabs>
 ~~~
-
-**Rendered output**
-
-<Tabs
-  tabs={["bun", "npm", "pnpm"]}
-  label="Package manager"
-  defaultTab="npm"
-  client:load
->
-  <Tab>
-
-  ```bash
-  bun install
-  bun run dev
-  ```
-
-  </Tab>
-  <Tab>
-
-  ```bash
-  npm install
-  npm run dev
-  ```
-
-  </Tab>
-  <Tab>
-
-  ```bash
-  pnpm install
-  pnpm dev
-  ```
-
-  </Tab>
-</Tabs>
+:::
 
 The component exposes `tablist`, `tab` and `tabpanel` roles. Left and right arrow keys switch tabs, while <kbd>Home</kbd> and <kbd>End</kbd> reach the first and last. The `label` should therefore describe the available choice instead of repeating “tabs”.
 
@@ -208,8 +149,7 @@ The component exposes `tablist`, `tab` and `tabpanel` roles. Left and right arro
 
 This component has no interactive state: do not add a `client:*` directive. It renders as static HTML.
 
-**Code**
-
+:::example
 ~~~mdx
 import { Steps, Step } from "@/components/ui/steps";
 
@@ -233,44 +173,19 @@ import { Steps, Step } from "@/components/ui/steps";
   </Step>
 </Steps>
 ~~~
-
-**Rendered output**
-
-<Steps>
-  <Step title="Create the bilingual pair">
-
-  Run `bun run new-post guide --translate` to create both `.mdx` files.
-
-  </Step>
-  <Step title="Import the components">
-
-  Put imports after frontmatter and before the first paragraph.
-
-  </Step>
-  <Step title="Validate the result">
-
-  - test keyboard use;
-  - check light and dark themes;
-  - run the static build.
-
-  </Step>
-</Steps>
+:::
 
 ## Spoiler
 
 `Spoiler` blurs a short answer until a click or activation with <kbd>Enter</kbd> or <kbd>Space</kbd>. It accepts only its child content and needs no hydration directive because its behavior is owned by the Astro component.
 
-**Code**
-
+:::example
 ```mdx
 import Spoiler from "@/components/Spoiler.astro";
 
 The answer is <Spoiler>islands architecture</Spoiler>.
 ```
-
-**Rendered output**
-
-The answer is <Spoiler>islands architecture</Spoiler>.
+:::
 
 :::warning[Not for secrets]
 Spoiler content is present in plain text in the HTML. This component is a presentation effect, not access control: never put a key, private answer or confidential data inside it.
@@ -284,15 +199,11 @@ The `github` directive turns an `owner/repository` identifier into a clickable c
 | --- | --- | :---: | --- |
 | `repo` | `owner/repository` | yes | GitHub repository to display and link destination |
 
-**Code**
-
+:::example
 ```markdown
 ::github{repo="didntchooseaname/lisible-docs"}
 ```
-
-**Rendered output**
-
-::github{repo="didntchooseaname/lisible-docs"}
+:::
 
 Use a single card when the repository is the primary destination. For a reference list, plain links remain faster to scan.
 
@@ -307,19 +218,13 @@ The `drawio` directive loads an SVG export created with draw.io into a viewer wi
 
 The fallback image’s alternative text must describe the information in the diagram. It should not stop at “diagram” or repeat the filename.
 
-**Code**
-
+::::example
 ```markdown
-:::drawio{src="/images/demo-ilots.svg" title="Islands pipeline"}
-![Pipeline showing content flowing into the six Astro variants](/images/demo-ilots.svg)
+:::drawio{src="/images/demo-ilots.svg" title="Islands page"}
+![Static page whose three interactive islands hydrate at different moments](/images/demo-ilots.svg)
 :::
 ```
-
-**Rendered output**
-
-:::drawio{src="/images/demo-ilots.svg" title="Islands pipeline"}
-![Pipeline showing content flowing into the six Astro variants](/images/demo-ilots.svg)
-:::
+::::
 
 ## Inline SVG schematics
 
@@ -327,18 +232,16 @@ The fallback image’s alternative text must describe the information in the dia
 
 Three schematics ship with the framework: `islands`, `pipeline` and `tokens`. Pass the locale so the labels and the caption match the article.
 
-**Code**
-
+:::example
 ```mdx
 import Diagram from "@shared/components/Diagram.astro";
 
 <Diagram id="islands" locale="en" />
 <Diagram id="pipeline" locale="en" caption="From source file to served page." />
 ```
+:::
 
-**Rendered output**
-
-A figure with a caption, sized by aspect ratio so it reserves its space before paint. Add your own by extending the `copy` map and the drawing branches in `shared/components/Diagram.astro`.
+Each schematic is a figure with a caption, sized by aspect ratio so it reserves its space before paint. Add your own by extending the `copy` map and the drawing branches in `shared/components/Diagram.astro`.
 
 ## Choosing hydration
 

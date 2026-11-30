@@ -6,6 +6,8 @@ order: 0
 draft: false
 ---
 
+import Illustration from "@/components/Illustration.astro";
+
 Lisible produces a standalone `dist/` directory. No Node or Bun server is required in production: a static host or CDN is enough.[^static-output]
 
 ## Reference build
@@ -16,16 +18,7 @@ bun run build
 
 The command validates content, generates French and English routes, OpenGraph images, sitemap, feeds, Markdown exports and finally the Pagefind index.
 
-```mermaid
-flowchart TD
-  Q[Content checks] --> A[astro build]
-  A --> R[Static routes]
-  A --> O[OG images]
-  R --> P[Pagefind index]
-  O --> D[dist/]
-  P --> D
-  D --> C[CDN / static host]
-```
+<Illustration id="deploy" />
 
 ## Production variables
 

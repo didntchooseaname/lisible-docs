@@ -17,6 +17,7 @@ import pagefindDev from "./src/lib/pagefind-dev";
 import previewAssetsDev from "./src/lib/preview-assets-dev";
 import remarkCallouts from "./src/lib/remark-callouts";
 import remarkDrawio from "./src/lib/remark-drawio";
+import remarkExample from "./src/lib/remark-example";
 import remarkGithubCard from "./src/lib/remark-github-card";
 import remarkMermaid from "./src/lib/remark-mermaid";
 import rehypeHeadingAnchors from "./src/lib/rehype-heading-anchors";
@@ -66,6 +67,11 @@ export default defineConfig({
         codeFontFamily: "var(--font-mono)",
         codeFontSize: "0.875rem",
         codeLineHeight: "1.65",
+        // The GitHub themes' gutter numbers fall below 3:1; the muted token keeps them quiet but legible.
+        lineNumbers: {
+          foreground: "var(--color-muted-foreground)",
+          highlightForeground: "var(--color-foreground)",
+        },
         frames: {
           frameBoxShadowCssValue: "none",
           editorTabBarBackground: "var(--color-secondary)",
@@ -102,7 +108,8 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: false,
     processor: unified({
-      remarkPlugins: [remarkDirective, remarkGithubCard, remarkCallouts, remarkMermaid, remarkDrawio, remarkMath],
+      // remarkExample runs first so the renderings it generates go through every later plugin.
+      remarkPlugins: [remarkDirective, remarkExample, remarkGithubCard, remarkCallouts, remarkMermaid, remarkDrawio, remarkMath],
       rehypePlugins: [rehypeTaskCheckboxes, rehypeHeadingIds, rehypeHeadingAnchors, rehypeKatex],
     }),
   },
